@@ -1,7 +1,7 @@
 import math
 import sys
 
-from calc import equation, series, stats
+from calc import equation, integration, series, stats
 from cli import build_parser, normalize_float_options
 
 
@@ -92,10 +92,21 @@ def handle_series(args):
     return 0
 
 
+def handle_integrate(args):
+    """Проверяет пределы, считает интеграл и выводит ответ."""
+    function, formula, lower, upper, inclusive = integration.FUNCTIONS[args.func]
+    integration.validate_bounds(args.start, args.end, lower, upper, inclusive)
+    result = integration.integrate(function, args.start, args.end, args.steps)
+    print(formula)
+    print(f"Значение интеграла: {result:.4f}")
+    return 0
+
+
 HANDLERS = {
     "solve": handle_solve,
     "stats": handle_stats,
     "series": handle_series,
+    "integrate": handle_integrate,
 }
 
 

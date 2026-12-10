@@ -1,6 +1,6 @@
 import argparse
 
-from calc import equation, series, stats
+from calc import equation, integration, series, stats
 
 
 def build_parser():
@@ -37,6 +37,20 @@ def build_parser():
     stop.add_argument("--terms", type=int, help=f"количество слагаемых от 1 до {series.MAX_TERMS}")
     stop.add_argument("--eps", type=float, help=f"точность больше 0 и не больше {series.MAX_EPS}")
 
+    integrate = commands.add_parser(
+        "integrate", help="интеграл методом левых прямоугольников", allow_abbrev=False
+    )
+    integrate.add_argument(
+        "--func",
+        choices=integration.FUNCTIONS,
+        required=True,
+        help="ratio на [0; 20] или root на (-5; 5)",
+    )
+    integrate.add_argument("--from", dest="start", type=float, required=True, help="нижний предел")
+    integrate.add_argument("--to", dest="end", type=float, required=True, help="верхний предел")
+    integrate.add_argument(
+        "--steps", type=int, required=True, help=f"число прямоугольников от 1 до {integration.MAX_STEPS}"
+    )
     return parser
 
 

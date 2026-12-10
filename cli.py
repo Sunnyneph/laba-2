@@ -1,6 +1,6 @@
 import argparse
 
-from calc import equation, stats
+from calc import equation, series, stats
 
 
 def build_parser():
@@ -28,6 +28,14 @@ def build_parser():
     stats_cmd.add_argument(
         "--input", help=f"файл с числами (до {stats.MAX_COUNT}); без файла читается stdin"
     )
+
+    series_cmd = commands.add_parser(
+        "series", help="сумма числового ряда", allow_abbrev=False
+    )
+    series_cmd.add_argument("--func", choices=series.SERIES, required=True, help="имя ряда")
+    stop = series_cmd.add_mutually_exclusive_group(required=True)
+    stop.add_argument("--terms", type=int, help=f"количество слагаемых от 1 до {series.MAX_TERMS}")
+    stop.add_argument("--eps", type=float, help=f"точность больше 0 и не больше {series.MAX_EPS}")
 
     return parser
 

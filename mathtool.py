@@ -1,7 +1,7 @@
 import math
 import sys
 
-from calc import equation, stats
+from calc import equation, series, stats
 from cli import build_parser, normalize_float_options
 
 
@@ -78,9 +78,24 @@ def handle_stats(args):
     return 0
 
 
+def handle_series(args):
+    """Суммирует выбранный ряд и печатает формулу и результат."""
+    term, formula = series.SERIES[args.func]
+    if args.terms is None:
+        total, count = series.sum_by_eps(term, args.eps)
+    else:
+        total, count = series.sum_by_terms(term, args.terms)
+
+    print(formula)
+    print(f"Слагаемых: {count}")
+    print(f"Сумма ряда: {total:.{series.DIGITS}f}")
+    return 0
+
+
 HANDLERS = {
     "solve": handle_solve,
     "stats": handle_stats,
+    "series": handle_series,
 }
 
 

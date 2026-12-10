@@ -1,6 +1,6 @@
 import argparse
 
-from calc import equation
+from calc import equation, stats
 
 
 def build_parser():
@@ -21,6 +21,13 @@ def build_parser():
             type=int,
             help=f"целый коэффициент {name.upper()}, модуль до {equation.MAX_VALUE}",
         )
+
+    stats_cmd = commands.add_parser(
+        "stats", help="показатели числовой последовательности", allow_abbrev=False
+    )
+    stats_cmd.add_argument(
+        "--input", help=f"файл с числами (до {stats.MAX_COUNT}); без файла читается stdin"
+    )
 
     return parser
 

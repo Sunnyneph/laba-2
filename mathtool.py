@@ -1,6 +1,7 @@
+import math
 import sys
 
-from calc import equation
+from calc import equation, stats
 from cli import build_parser, normalize_float_options
 
 
@@ -37,8 +38,49 @@ def handle_solve(args):
     return 0
 
 
+def read_numbers(source):
+    """Читает и проверяет числа из открытого потока."""
+    values = []
+    for line in source:
+        for word in line.split():
+            try:
+                value = float(word)
+            except ValueError:
+                raise ValueError(f"{word} не является числом") from None
+
+            if not math.isfinite(value):
+                raise ValueError("числа должны быть конечными")
+            if abs(value) > stats.MAX_VALUE:
+                raise ValueError(f"число вне допустимого диапазона от {-stats.MAX_VALUE} до {stats.MAX_VALUE}")
+            values.append(value)
+            if len(values) > stats.MAX_COUNT:
+                raise ValueError(f"чисел больше {stats.MAX_COUNT}")
+    if not values:
+        raise ValueError("последовательность пуста")
+    return values
+
+
+def handle_stats(args):
+    """Читает последовательность и выводит её показатели."""
+    if args.input is None:
+        values = read_numbers(sys.stdin)
+    else:
+        try:
+            with open(args.input, encoding="utf-8-sig") as source:
+                values = read_numbers(source)
+        except OSError:
+            raise OSError(f"файл не открывается: {args.input}") from None
+
+    for name, function, format_spec in stats.INDICATORS:
+        value = function(values)
+        result = "НЕ СУЩЕСТВУЕТ" if value is None else format(value, format_spec)
+        print(f"{name}: {result}")
+    return 0
+
+
 HANDLERS = {
     "solve": handle_solve,
+    "stats": handle_stats,
 }
 
 
